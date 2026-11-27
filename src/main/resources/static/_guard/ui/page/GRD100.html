@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>현황</title></head>
+<script>
+$p.onpageload = function () {
+	$p.fn_search();
+};
+
+$p.fn_search = function () {
+	tran.exe({
+		url: '/_guard/common/select.do',
+		data: { queryId: 'selectGuardStats,selectGuardTodayCounts', body: {} },
+		callback: function (pRes) {
+			$p.get('fom_stats').setRowJSON(pRes['selectGuardStats'][0] || {});
+			$p.get('grd_today').drawGrid(pRes['selectGuardTodayCounts']);
+		}
+	});
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit:auto" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="form" data-m-variant="view" id="fom_stats" data-m-label="오늘 현황">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">보호 대상</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="UPSTREAM"></div></div>
+				<div data-m-cell="th">2단계 인증</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="OTP"></div></div>
+				<div data-m-cell="th">개인정보 접속기록</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="AUDIT"></div></div>
+			</div>
+			<div data-m-row="tr">
+				<div data-m-cell="th">오늘 차단</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="BLOCK_CNT" class="txt_red"></div></div>
+				<div data-m-cell="th">오늘 경고</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="WARN_CNT" class="txt_blue"></div></div>
+				<div data-m-cell="th">지금 잠긴 것</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="LOCK_CNT"></div></div>
+			</div>
+			<div data-m-row="tr">
+				<div data-m-cell="th">OTP 등록 사용자</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="OTP_USERS"></div></div>
+			</div>
+		</div>
+		<button data-m-type="button" class="btn_search" data-m-slot="header" onclick="$p.fn_search()">새로 고침</button>
+	</div>
+	<div data-m-layout-part="2" data-m-type="grid" id="grd_today" data-m-label="오늘 종류별 건수" data-m-rowstatus="false" data-m-delcheck="false">
+		<div data-m-col="TYPE_NAME" data-m-width="200px" data-m-label="종류" class="tal"></div>
+		<div data-m-col="LEVEL" data-m-width="100px" data-m-label="수준" class="tac"></div>
+		<div data-m-col="CNT"   data-m-width="100px" data-m-label="건수" class="tar"></div>
+	</div>
+</div>
+</body>
+</html>

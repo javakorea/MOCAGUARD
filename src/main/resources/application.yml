@@ -1,0 +1,118 @@
+# MOCA Guard 설정 — 보호할 시스템마다 guard.* 만 바꾼다.
+server:
+  port: ${GUARD_PORT:8443}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        # 관제 화면 세션 — 업무 시스템 쿠키(JSESSIONID)와 이름·경로를 갈라 서로 덮지 않게
+        name: GUARDSESSION
+        path: /_guard
+        http-only: true
+        same-site: strict
+  # 운영에서는 TLS 를 켠다(server.ssl.*) — 이 값은 시연용 평문 포트
+
+spring:
+  application:
+    name: moca-guard
+  config:
+    # 이 PC·이 고객사만의 비밀값(문자 업체 키 등)은 실행 폴더의 guard-local.yml 에 둔다 — 저장소에 넣지 않는다(.gitignore)
+    import: optional:file:./guard-local.yml
+  main:
+    banner-mode: off
+  autoconfigure:
+    # 접속 기록 DB 는 GuardStore 가 SQLite 파일(guard.db-file)로 직접 연다
+    exclude: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+guard:
+  # 보호할 업무 시스템 주소 — 사용자는 이 시스템 대신 게이트웨이 주소로 들어온다
+  upstream: ${GUARD_UPSTREAM:http://127.0.0.1:9000}
+  db-file: ${GUARD_DB:data/guard.db}
+
+  network:
+    # 1. 허용 대역 — 사내망·VPN 대역만 넣는다. 밖에서 오면 403
+    allow: ${GUARD_ALLOW:127.0.0.1/32,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    # 앞에 믿을 수 있는 프록시(L4·WAF)가 있을 때만 true — 아니면 X-Forwarded-For 를 지어내 우회할 수 있다
+    trust-forwarded: false
+    upstream-session-cookie: JSESSIONID
+
+  login:
+    # 3. 로그인 방어 — 보호할 시스템의 로그인 요청과 실패 표시
+    path: /login
+    method: POST
+    username-param: username
+    failure-status: 401,403
+    failure-body-contains:
+    failure-location-contains: error
+    success-location-contains:
+    max-user-failures: 5        # 한 계정이 창 안에 5번 틀리면 계정 잠금
+    max-ip-failures: 20         # 한 IP 가 창 안에 20번 틀리면 IP 차단
+    stuffing-distinct-users: 5  # 한 IP 가 창 안에 서로 다른 계정 5개로 실패하면 계정 대입으로 보고 IP 차단
+    window-minutes: 10
+    user-lock-minutes: 30
+    ip-lock-minutes: 60
+
+  rate:
+    # 2. 자동화 접근 — 10초에 60회를 넘으면 15분 차단
+    max-requests: 60
+    window-seconds: 10
+    lock-minutes: 15
+    ignore-paths: /css/**,/js/**,/images/**,/favicon.ico
+
+  sensitive:
+    # 5. 조회량 감시 — 고객 정보 경로
+    paths: /customer/**
+    window-minutes: 10
+    alert-count: 30
+    block-count: 100
+
+  otp:
+    # 4. 2단계 인증
+    enabled: ${GUARD_OTP:false}
+    issuer: MOCA Guard
+    self-enroll: false   # true 면 첫 로그인 때 사용자가 직접 등록(시연용). 운영은 false — 관리자가 등록해 준다
+    exempt-users:
+
+  admin:
+    token: ${GUARD_ADMIN_TOKEN:}
+    allow: 127.0.0.1/32,::1/128
+
+  alert:
+    # 차단·경고를 메신저로 — 슬랙·매터모스트·잔디 등 수신 웹훅 주소. 비우면 알림 없음
+    webhook-url: ${GUARD_ALERT_WEBHOOK:}
+    level: BLOCK            # BLOCK = 차단만, WARN = 경고까지
+    cooldown-seconds: 300   # 같은 종류·IP·계정은 5분에 한 번만
+
+  audit:
+    # 6. 개인정보 접속기록(안전성 확보조치 기준 제8조) — 누가·언제·어디서(IP)·누구의 정보를(번호)·무엇을(조회·수정·삭제·다운로드)
+    enabled: true
+    paths: /customer/{id}            # {id} 자리가 정보주체 번호. 여러 개는 쉼표
+    id-params: custNo,customerId     # 경로에 번호가 없으면 이 요청 값에서
+    download-paths: /customer/export/**   # 이 경로 또는 첨부 파일 응답은 「다운로드」
+    retention-days: 730              # 2년 보관(5만 명 이상·고유식별정보 처리 기준). 1년이면 365
+    work-hours: 08-20                # 밖이거나 주말이면 월간 점검의 「업무 시간 외」
+    mass-distinct: 50                # 한 사람이 하루에 서로 다른 고객 50명 이상 → 「대량 처리」
+
+  siem:
+    # 7. SIEM(보안관제) 전송 — syslog. host 를 비우면 꺼진다
+    host: ${GUARD_SIEM_HOST:}
+    port: ${GUARD_SIEM_PORT:514}
+    protocol: ${GUARD_SIEM_PROTOCOL:udp}   # udp | tcp
+    format: cef               # cef(ArcSight·QRadar·Splunk) | json
+    level: INFO               # INFO = 전부, WARN·BLOCK 으로 줄일 수 있다
+    audit: false              # true 면 개인정보 접속기록도 보낸다
+
+  sms:
+    # 8. 문자 알림 — 문자 업체 HTTP API. url·to 를 비우면 꺼진다. body 의 {to}·{text} 를 받는 사람마다 바꿔 넣는다
+    url: ${GUARD_SMS_URL:}
+    content-type: application/json
+    body: '{"to":"{to}","text":"{text}"}'
+    to: ${GUARD_SMS_TO:}       # 받는 번호, 쉼표로 여럿
+    headers: {}               # 업체 인증 값 — 예) X-API-KEY: ${SMS_API_KEY}
+    level: BLOCK
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %p %logger{36}: %msg%n"
+  level:
+    root: INFO

@@ -1,0 +1,11 @@
+target/
+data/
+*.db
+*.db-wal
+*.db-shm
+guard.key
+.idea/
+.vscode/
+*.log
+scan-reports/
+guard-local.yml

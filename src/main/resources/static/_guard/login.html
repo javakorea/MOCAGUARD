@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOCA Guard 관제 — 로그인</title>
+<link rel="stylesheet" href="/_guard/vendor/moca/css/moca.css">
+<link rel="stylesheet" href="/_guard/vendor/moca/css/base.css">
+<link rel="stylesheet" href="/_guard/vendor/moca/css/mobile.css">
+<link rel="stylesheet" href="/_guard/vendor/moca/css/theme-light-fix.css">
+<link rel="stylesheet" href="/_guard/css/guard.css">
+<script src="/_guard/js/moca_config.js"></script>
+<script src="/_guard/vendor/moca/js/moca.js"></script>
+<script src="/_guard/js/com.js"></script>
+<script>
+function onMocaLoad() {
+	tran.exe({
+		url: '/_guard/auth/session.do',
+		data: {},
+		callback: function (res) {
+			if (res.result === 'Y') { location.replace('/_guard/index.html'); return; }
+			frame.init();
+		}
+	}).catch(function () { frame.init(); });
+}
+</script>
+</head>
+<body onload="onMocaLoad()">
+	<div id="wrap" class="gd_login_page" data-m-scopeId="mf" data-m-scopePath="mf" data-m-type="frame" data-m-kind="index">
+		<div data-m-type="frame" data-m-kind="include" id="loginMain" data-m-src="/_guard/ui/com/COM_LOGIN_FORM.html"></div>
+	</div>
+</body>
+</html>

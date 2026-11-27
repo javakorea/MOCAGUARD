@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>관제 로그인</title></head>
+<script>
+$p.onpageload = function () {
+	$p.get('ipt_token').focus && $p.get('ipt_token').focus();
+};
+
+$p.fn_login = function () {
+	var row = $p.get('fom_login').getRowJSON();
+	if (!row.TOKEN) { moca.$g.alert('관리 토큰을 넣으세요'); return; }
+	tran.exe({
+		url: '/_guard/auth/login.do',
+		data: { TOKEN: row.TOKEN },
+		callback: function (res) {
+			if (res.result === 'SUCCESS') location.replace('/_guard/index.html');
+		}
+	});
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="form" data-m-variant="form" id="fom_login" data-m-label="MOCA Guard 관제 로그인">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">관리 토큰</div>
+				<div data-m-cell="td"><div data-m-type="input" id="ipt_token" data-m-ref="TOKEN" data-m-inputtype="password" data-m-width="fill" data-m-required="true"></div></div>
+			</div>
+		</div>
+		<button data-m-type="button" class="btn_outline" data-m-slot="header" onclick="$p.fn_login()">들어가기</button>
+	</div>
+</div>
+</body>
+</html>

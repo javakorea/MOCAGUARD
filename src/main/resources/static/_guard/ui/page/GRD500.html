@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>접속기록 찾기</title></head>
+<script>
+$p.onpageload = function () {
+	$p.grd = $p.get('grd_audit');
+};
+
+$p.fn_search = function () {
+	var row = $p.get('fom_search').getRowJSON();
+	if (!row.USERNAME && !row.SUBJECT && !row.FROM) { moca.$g.alert('계정·고객 번호·기간 중 하나는 넣으세요'); return; }
+	tran.exe({
+		url: '/_guard/common/select.do',
+		data: { queryId: 'selectGuardAuditSearch', body: row },
+		callback: function (pRes) { $p.grd.drawGrid(pRes['selectGuardAuditSearch']); }
+	});
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit:auto" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="form" data-m-variant="search" id="fom_search">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">계정</div>
+				<div data-m-cell="td"><div data-m-type="input" id="ipt_user" data-m-ref="USERNAME"></div></div>
+				<div data-m-cell="th">고객 번호</div>
+				<div data-m-cell="td"><div data-m-type="input" id="ipt_subject" data-m-ref="SUBJECT"></div></div>
+				<div data-m-cell="th">기간</div>
+				<div data-m-cell="td"><div data-m-type="inputMultiCalendar" id="imc_period" data-m-ref="FROM,TO"></div></div>
+				<div data-m-cell="td"><button data-m-type="button" class="btn_search" onclick="$p.fn_search()">찾기</button></div>
+			</div>
+		</div>
+	</div>
+	<div data-m-layout-part="2" data-m-type="grid" id="grd_audit" data-m-label="개인정보 접속기록 (최근 순, 최대 500건)" data-m-rowstatus="false" data-m-delcheck="false">
+		<div data-m-col="AT"       data-m-width="150px" data-m-label="일시" class="tac"></div>
+		<div data-m-col="USERNAME" data-m-width="110px" data-m-label="계정" class="tal"></div>
+		<div data-m-col="IP"       data-m-width="120px" data-m-label="IP" class="tal"></div>
+		<div data-m-col="SUBJECT"  data-m-width="90px"  data-m-label="고객" class="tal"></div>
+		<div data-m-col="ACTION"   data-m-width="80px"  data-m-label="업무" class="tac"></div>
+		<div data-m-col="PATH"                          data-m-label="경로" class="tal"></div>
+		<div data-m-col="STATUS"   data-m-width="60px"  data-m-label="결과" class="tac"></div>
+	</div>
+</div>
+</body>
+</html>

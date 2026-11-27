@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>관제 화면 탭</title></head>
+<script>
+$p.onpageload = function () {
+	$p.get('tab_main').selectTab(0);
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="v1" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="tab" id="tab_main">
+		<div class="moca_tab_header">
+			<button class="moca_tab_btn" data-m-target="pnlStats"  data-m-src="/_guard/ui/page/GRD100.html">현황</button>
+			<button class="moca_tab_btn" data-m-target="pnlLocks"  data-m-src="/_guard/ui/page/GRD200.html">잠금</button>
+			<button class="moca_tab_btn" data-m-target="pnlOtp"    data-m-src="/_guard/ui/page/GRD300.html">OTP</button>
+			<button class="moca_tab_btn" data-m-target="pnlAudit"  data-m-src="/_guard/ui/page/GRD400.html">접속기록 월간 점검</button>
+			<button class="moca_tab_btn" data-m-target="pnlSearch" data-m-src="/_guard/ui/page/GRD500.html">접속기록 찾기</button>
+			<button class="moca_tab_btn" data-m-target="pnlEvents" data-m-src="/_guard/ui/page/GRD600.html">탐지·차단 기록</button>
+		</div>
+		<div id="pnlStats"  class="moca_tab_panel"></div>
+		<div id="pnlLocks"  class="moca_tab_panel"></div>
+		<div id="pnlOtp"    class="moca_tab_panel"></div>
+		<div id="pnlAudit"  class="moca_tab_panel"></div>
+		<div id="pnlSearch" class="moca_tab_panel"></div>
+		<div id="pnlEvents" class="moca_tab_panel"></div>
+	</div>
+</div>
+</body>
+</html>

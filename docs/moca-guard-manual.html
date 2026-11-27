@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>MOCA Guard 사용 설명서</title>
+<!-- 원본 문서 — PDF 는 이 파일을 Chrome 으로 인쇄해 만든다(docs/build-manual.js). 대외용: 내부 개발·배포 이야기를 싣지 않는다 -->
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; font-size: 10pt; line-height: 1.6; color: #1d2529; }
+h1, h2, h3 { color: #0d2b33; line-height: 1.35; }
+h2 { font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #0fae8a; break-after: avoid; }
+h3 { font-size: 12pt; margin: 14px 0 5px; break-after: avoid; }
+p { margin: 6px 0; }
+section.chap { break-before: page; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; break-inside: avoid; }
+th, td { border: 1px solid #c9d4d7; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #eef5f4; color: #0d2b33; font-weight: 700; }
+code, pre { font-family: Consolas, 'D2Coding', monospace; font-size: 9pt; }
+code { background: #f0f3f4; padding: 1px 4px; border-radius: 3px; }
+pre { background: #10191d; color: #dfeeea; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+figure { margin: 10px 0 14px; break-inside: avoid; }
+figure img { display: block; width: auto; max-width: 100%; max-height: 92mm; margin: 0 auto; border: 1px solid #c9d4d7; border-radius: 4px; }
+figcaption { text-align: center; }
+figcaption { font-size: 9pt; color: #5b6a6f; margin-top: 4px; }
+.note { border-left: 4px solid #0fae8a; background: #f2faf8; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+.warn { border-left: 4px solid #d08a1a; background: #fdf7ec; padding: 8px 12px; margin: 10px 0; break-inside: avoid; }
+ol, ul { margin: 6px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; padding: 30mm 6mm 0; }
+.cover .eyebrow { color: #0fae8a; font-weight: 700; letter-spacing: 3px; font-size: 11pt; }
+.cover h1 { font-size: 34pt; margin: 10px 0 6px; }
+.cover .sub { font-size: 14pt; color: #3c4c51; }
+.cover .meta { font-size: 10.5pt; color: #5b6a6f; border-top: 1px solid #c9d4d7; padding-top: 10px; }
+.toc ol { font-size: 11pt; line-height: 2; }
+.flow { font-family: 'Malgun Gothic', sans-serif; line-height: 1.55; font-size: 9.5pt; background: #f4f7f8; border: 1px solid #c9d4d7; border-radius: 6px; padding: 10px 14px; white-space: pre; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <p class="eyebrow">SECURITY GATEWAY</p>
+    <h1>MOCA Guard<br>사용 설명서</h1>
+    <p class="sub">내부 업무 시스템 앞에 세우는 보안 게이트웨이<br>— 설치 · 관제 화면 · 개인정보 접속기록 · 자동 점검</p>
+  </div>
+  <p class="meta">teammoca · 2026년 11월 · 문서 버전 1.0</p>
+</div>
+
+<section class="chap toc">
+  <h2>차례</h2>
+  <ol>
+    <li>MOCA Guard 소개</li>
+    <li>설치와 실행</li>
+    <li>보호할 시스템에 맞추기</li>
+    <li>관제 화면</li>
+    <li>2단계 인증(OTP)</li>
+    <li>개인정보 접속기록</li>
+    <li>알림 · 보안관제(SIEM) 연동</li>
+    <li>자동 점검 도구</li>
+    <li>운영 시 알아 둘 점</li>
+  </ol>
+</section>
+
+<section class="chap">
+  <h2>1. MOCA Guard 소개</h2>
+  <p>MOCA Guard 는 은행·공공기관·기업의 <b>내부 업무 시스템(직원·제휴사용 화면) 앞에 세우는 보안 게이트웨이</b>입니다.
+  보호할 시스템의 코드를 한 줄도 고치지 않고, 그 앞에서 모든 요청을 받아 검사한 뒤 넘깁니다.</p>
+  <p>최근 금융권 정보 유출 사고는 대부분 「직원·제휴사용 시스템의 로그인 관문」에서 시작됐습니다. 비밀번호 대입, 다른 곳에서 샌 계정의 재사용,
+  사람이 낼 수 없는 속도로 접근하는 자동화 도구(AI 해킹 에이전트), 뚫린 세션의 고객 정보 대량 조회가 그것입니다. MOCA Guard 는 이 공통 구멍을 앞단에서 막습니다.</p>
+
+  <h3>막는 것</h3>
+  <table>
+    <tr><th style="width:24%">공격 유형</th><th style="width:30%">수법</th><th>MOCA Guard 가 하는 일(기본값)</th></tr>
+    <tr><td>비밀번호 무작위 대입</td><td>한 계정에 비밀번호를 계속 넣어 봄</td><td>계정당 10분에 5회 실패 → 계정 30분 잠금. 잠긴 동안은 맞는 비밀번호도 거절</td></tr>
+    <tr><td>계정 대입(크리덴셜 스터핑)</td><td>다른 곳에서 샌 계정 목록을 돌려 넣음</td><td>한 IP 가 10분에 서로 다른 계정 5개로 실패 → 그 IP 60분 차단</td></tr>
+    <tr><td>자동화 고속 접근</td><td>자동화 도구·AI 해킹 에이전트가 기계 속도로 훑음</td><td>한 IP 가 10초에 60회를 넘으면 15분 차단</td></tr>
+    <tr><td>계정 탈취</td><td>비밀번호가 새면 그대로 들어옴</td><td>비밀번호 통과 뒤 <b>2단계 인증(OTP)</b>을 게이트웨이가 요구</td></tr>
+    <tr><td>고객 정보 대량 조회</td><td>뚫린 세션이 고객 정보를 긁어 감</td><td>고객 정보 화면을 10분에 30건 넘게 열면 경고, 100건 넘으면 세션 차단</td></tr>
+    <tr><td>외부 노출</td><td>내부 시스템이 인터넷에 열림</td><td>허용 대역(사내망·VPN) 밖 접속은 403</td></tr>
+  </table>
+  <p>그 밖에 업무 시스템이 빠뜨린 보안 헤더(nosniff · SAMEORIGIN · Referrer-Policy)와 세션 쿠키 속성(HttpOnly · SameSite · Secure)을 게이트웨이가 채워 줍니다.</p>
+  <div class="note">「로그인 없이 열리는 페이지」, 「주소의 번호만 바꾸면 남의 정보가 보이는 결함(권한 검사 누락)」은 업무 시스템 자체의 결함이라 앞단에서 고칠 수 없습니다.
+  함께 제공하는 <b>자동 점검 도구</b>(8장)가 이런 결함을 찾아 보고서로 알려 줍니다.</div>
+
+  <h3>구성</h3>
+  <div class="flow">사용자 ─▶ MOCA Guard ─▶ 보호할 업무 시스템
+           ├ 1. IP 허용 목록
+           ├ 2. 자동화 접근 차단
+           ├ 3. 로그인 방어(대입 · 계정 대입)
+           ├ 4. 2단계 인증(OTP — 표준 OTP 앱과 호환)
+           ├ 5. 고객 정보 조회량 감시
+           ├ 6. 개인정보 접속기록(위·변조 방지)
+           └ 탐지·차단 기록 · 관제 화면 · 알림 · SIEM 전송</div>
+  <ul>
+    <li>Java 17 기반 단독 실행 프로그램(jar 하나)으로, 기록은 데이터 파일 하나에 남습니다. 외부 보안 라이브러리를 쓰지 않아 폐쇄망 반입 심사가 가볍고 인터넷 연결이 필요 없습니다.</li>
+    <li>세션 쿠키 값은 해시 앞부분만 기록하고, OTP 비밀값은 AES-256-GCM 으로 암호화해 저장합니다.</li>
+  </ul>
+</section>
+
+<section class="chap">
+  <h2>2. 설치와 실행</h2>
+  <h3>준비</h3>
+  <ul>
+    <li>Java 17 이상</li>
+    <li>배포 파일 <code>moca-guard.jar</code></li>
+    <li>보호할 업무 시스템의 주소(게이트웨이가 요청을 넘길 곳)</li>
+    <li>관제 화면용 MOCA 라이선스 토큰(납품 시 그 기관 도메인으로 발급해 드립니다)</li>
+  </ul>
+
+  <h3>실행</h3>
+  <pre>GUARD_UPSTREAM=http://업무시스템:8080 \
+GUARD_ADMIN_TOKEN=&lt;관리 토큰 — 길고 무작위인 값&gt; \
+GUARD_SECRET_KEY=&lt;OTP 암호화 열쇠 — 길고 무작위인 값&gt; \
+GUARD_OTP=true \
+GUARD_MOCA_LICENSE=&lt;라이선스 토큰&gt; \
+java -jar moca-guard.jar</pre>
+  <p>Windows 에서는 <code>set 이름=값</code> 으로 환경변수를 정한 뒤 같은 명령으로 실행합니다. 실행하면 기본 포트 <b>8443</b> 에서 요청을 받습니다.
+  사용자는 업무 시스템 대신 게이트웨이 주소로 들어오도록 DNS·L4 를 바꿉니다.</p>
+
+  <h3>환경변수</h3>
+  <table>
+    <tr><th style="width:34%">이름</th><th>뜻</th><th style="width:22%">기본값</th></tr>
+    <tr><td><code>GUARD_UPSTREAM</code></td><td>보호할 시스템 주소</td><td>http://127.0.0.1:9000</td></tr>
+    <tr><td><code>GUARD_PORT</code></td><td>게이트웨이 포트</td><td>8443</td></tr>
+    <tr><td><code>GUARD_ALLOW</code></td><td>허용 대역(쉼표로 여럿)</td><td>사설망 대역 + localhost</td></tr>
+    <tr><td><code>GUARD_OTP</code></td><td>2단계 인증 켜기</td><td>false</td></tr>
+    <tr><td><code>GUARD_ADMIN_TOKEN</code></td><td>관제 화면·관리 API 토큰. 없으면 관리 기능이 꺼집니다</td><td>없음</td></tr>
+    <tr><td><code>GUARD_SECRET_KEY</code></td><td>OTP 비밀값 암호화 열쇠. 없으면 데이터 파일 옆에 열쇠 파일을 만듭니다</td><td>없음</td></tr>
+    <tr><td><code>GUARD_DB</code></td><td>기록 데이터 파일 위치</td><td>data/guard.db</td></tr>
+    <tr><td><code>GUARD_MOCA_LICENSE</code></td><td>관제 화면 라이선스 토큰. 없으면 관제 화면이 잠깁니다</td><td>없음</td></tr>
+    <tr><td><code>GUARD_ALERT_WEBHOOK</code></td><td>차단 알림 웹훅 주소(7장)</td><td>없음(꺼짐)</td></tr>
+    <tr><td><code>GUARD_SIEM_HOST</code> · <code>_PORT</code> · <code>_PROTOCOL</code></td><td>SIEM 으로 보낼 곳(7장)</td><td>없음 · 514 · udp</td></tr>
+    <tr><td><code>GUARD_SMS_URL</code> · <code>GUARD_SMS_TO</code></td><td>문자 업체 API 주소 · 받는 번호(7장)</td><td>없음</td></tr>
+  </table>
+
+  <h3>비밀값 파일</h3>
+  <p>문자 업체 키 같은 비밀값은 실행 폴더의 <code>guard-local.yml</code> 에 두면 자동으로 읽습니다. 이 파일은 다른 곳에 복사하거나 형상관리에 올리지 않습니다.</p>
+
+  <h3>HTTPS</h3>
+  <div class="warn">운영에서는 반드시 HTTPS 로 받습니다. 게이트웨이에서 직접 인증서를 걸거나(<code>server.ssl.*</code> 설정), 앞단의 L4·WAF 에서 TLS 를 끝내고 게이트웨이로 넘깁니다.</div>
+</section>
+
+<section class="chap">
+  <h2>3. 보호할 시스템에 맞추기</h2>
+  <p>기준 횟수와 로그인 판정 방법은 설정 파일(<code>application.yml</code> 의 <code>guard.*</code>)에서 시스템마다 맞춥니다. 같은 이름의 값을 <code>guard-local.yml</code> 에 적어 덮어써도 됩니다.
+  설정을 바꾼 뒤에는 8장의 자동 점검 도구로 게이트웨이 주소를 점검해 기준이 의도대로 걸리는지 확인하는 것을 권합니다.</p>
+  <table>
+    <tr><th style="width:30%">설정</th><th>뜻</th><th style="width:20%">기본값</th></tr>
+    <tr><td colspan="3"><b>로그인 방어 — <code>guard.login</code></b></td></tr>
+    <tr><td><code>path</code> · <code>method</code></td><td>업무 시스템의 로그인 요청 경로와 방식</td><td>/login · POST</td></tr>
+    <tr><td><code>username-param</code></td><td>아이디가 담긴 요청 값 이름</td><td>username</td></tr>
+    <tr><td><code>failure-status</code></td><td>로그인 실패로 볼 응답 상태 코드</td><td>401,403</td></tr>
+    <tr><td><code>failure-body-contains</code> · <code>failure-location-contains</code></td><td>실패로 볼 응답 문구 · 이동 주소에 든 글자(상태 코드로 구별이 안 될 때)</td><td>— · error</td></tr>
+    <tr><td><code>max-user-failures</code> · <code>user-lock-minutes</code></td><td>계정 잠금 기준 횟수 · 잠금 시간</td><td>5회 · 30분</td></tr>
+    <tr><td><code>stuffing-distinct-users</code> · <code>ip-lock-minutes</code></td><td>계정 대입으로 볼 서로 다른 계정 수 · IP 차단 시간</td><td>5개 · 60분</td></tr>
+    <tr><td><code>max-ip-failures</code> · <code>window-minutes</code></td><td>한 IP 실패 상한 · 세는 시간 창</td><td>20회 · 10분</td></tr>
+    <tr><td colspan="3"><b>자동화 접근 — <code>guard.rate</code></b></td></tr>
+    <tr><td><code>max-requests</code> · <code>window-seconds</code> · <code>lock-minutes</code></td><td>시간 창 안 요청 상한 · 창 길이 · 차단 시간</td><td>60회 · 10초 · 15분</td></tr>
+    <tr><td><code>ignore-paths</code></td><td>세지 않을 경로(그림·스타일 등)</td><td>/css/**, /js/** …</td></tr>
+    <tr><td colspan="3"><b>고객 정보 조회량 — <code>guard.sensitive</code></b></td></tr>
+    <tr><td><code>paths</code></td><td>고객 정보 화면 경로</td><td>/customer/**</td></tr>
+    <tr><td><code>alert-count</code> · <code>block-count</code></td><td>시간 창 안 경고 · 세션 차단 건수</td><td>30건 · 100건</td></tr>
+    <tr><td colspan="3"><b>네트워크 — <code>guard.network</code></b></td></tr>
+    <tr><td><code>allow</code></td><td>허용 대역</td><td>사설망 + localhost</td></tr>
+    <tr><td><code>trust-forwarded</code></td><td>앞에 믿을 수 있는 프록시(L4·WAF)가 있을 때만 true. 아니면 X-Forwarded-For 를 지어내 우회할 수 있습니다</td><td>false</td></tr>
+    <tr><td><code>upstream-session-cookie</code></td><td>업무 시스템의 세션 쿠키 이름</td><td>JSESSIONID</td></tr>
+    <tr><td colspan="3"><b>관리 — <code>guard.admin</code></b></td></tr>
+    <tr><td><code>allow</code></td><td>관제 화면·관리 API 에 들어올 수 있는 대역. 밖이면 무엇이든 403</td><td>localhost</td></tr>
+  </table>
+</section>
+
+<section class="chap">
+  <h2>4. 관제 화면</h2>
+  <p>웹 브라우저로 <code>https://게이트웨이주소/_guard/index.html</code> 에 들어갑니다. 관리 허용 대역(<code>guard.admin.allow</code>) 안에서만 열립니다.</p>
+
+  <h3>로그인</h3>
+  <figure><img src="img/01-login.png" alt="관제 로그인 화면"><figcaption>그림 4-1 관제 로그인 — 관리 토큰(GUARD_ADMIN_TOKEN)을 넣고 [들어가기]</figcaption></figure>
+  <ul>
+    <li>토큰을 5번 틀리면 그 IP 는 15분 동안 막힙니다.</li>
+    <li>15분 동안 손대지 않으면 화면을 잠그고 세션을 끝냅니다.</li>
+    <li>관제 화면의 세션은 업무 시스템의 세션과 이름·경로가 달라 서로 덮지 않습니다. 화면의 저장·변경 요청은 CSRF 토큰으로 보호됩니다.</li>
+  </ul>
+
+  <h3>현황</h3>
+  <figure><img src="img/02-tab-0.png" alt="현황 탭"><figcaption>그림 4-2 현황 — 보호 대상 · 2단계 인증 사용 여부 · 오늘 경고·차단 건수 · 지금 잠긴 것 · OTP 등록 사용자 수, 아래는 오늘 종류별 건수</figcaption></figure>
+
+  <h3>잠금</h3>
+  <figure><img src="img/03-tab-1.png" alt="잠금 탭"><figcaption>그림 4-3 잠금 — 지금 잠긴 계정·IP·세션과 사유, 풀리는 시각</figcaption></figure>
+  <p>본인 확인을 마친 직원이 잠겼다면 그 줄의 [해제]를 눌러 바로 풉니다. 해제도 기록에 남습니다.</p>
+
+  <h3>OTP</h3>
+  <figure><img src="img/04-tab-2.png" alt="OTP 탭"><figcaption>그림 4-4 OTP — 사용자 아이디를 넣고 [OTP 등록], 등록 사용자 목록과 [삭제]</figcaption></figure>
+  <p>등록 방법은 5장에 있습니다.</p>
+
+  <h3>접속기록 월간 점검</h3>
+  <figure><img src="img/05-tab-3.png" alt="접속기록 월간 점검 탭"><figcaption>그림 4-5 접속기록 월간 점검 — 점검 월을 고르고 [점검]. 요약 · 위·변조 검사 · 소명 대상 · 사람별 처리 현황</figcaption></figure>
+  <p>[PDF 받기]는 출력해 결재받는 월간 점검 문서를, [CSV 받기]는 한 달 치 기록(엑셀용)을 내려받습니다. 자세한 내용은 6장에 있습니다.</p>
+
+  <h3>접속기록 찾기</h3>
+  <figure><img src="img/06-tab-4.png" alt="접속기록 찾기 탭"><figcaption>그림 4-6 접속기록 찾기 — 계정 · 고객 번호 · 기간으로 찾기</figcaption></figure>
+  <p>「고객 2번의 정보를 누가 봤나」(고객 칸), 「이 직원이 무엇을 봤나」(계정 칸)를 바로 찾습니다. 찾기 자체도 기록에 남습니다.</p>
+
+  <h3>탐지·차단 기록</h3>
+  <figure><img src="img/07-tab-5.png" alt="탐지·차단 기록 탭"><figcaption>그림 4-7 탐지·차단 기록 — 수준(INFO · WARN · BLOCK)으로 거르고 최근 500건까지</figcaption></figure>
+  <table>
+    <tr><th style="width:16%">수준</th><th>뜻</th><th>예</th></tr>
+    <tr><td>BLOCK</td><td>막았다</td><td>계정 잠금 · 잠긴 계정 로그인 시도 · 계정 대입 차단 · 자동화 접근 차단 · 고객 정보 과다 조회 차단</td></tr>
+    <tr><td>WARN</td><td>의심된다</td><td>로그인 실패 · OTP 실패 · 고객 정보 과다 조회 경고</td></tr>
+    <tr><td>INFO</td><td>알림</td><td>로그인 성공 · OTP 통과 · 잠금 해제 · 관제 로그인 · 월간 점검</td></tr>
+  </table>
+  <p>모든 그리드는 오른쪽 위 버튼으로 엑셀 다운로드와 크게 보기를 할 수 있습니다.</p>
+</section>
+
+<section class="chap">
+  <h2>5. 2단계 인증(OTP)</h2>
+  <p><code>GUARD_OTP=true</code> 로 켜면, 업무 시스템의 비밀번호 로그인이 성공한 뒤 게이트웨이가 OTP 번호를 한 번 더 묻습니다. OTP 를 통과해야 업무 화면으로 넘어갑니다.
+  비밀번호가 새어도 OTP 기기가 없으면 들어올 수 없습니다.</p>
+  <h3>등록</h3>
+  <ol>
+    <li>관제 화면 [OTP] 탭에서 사용자 아이디를 넣고 [OTP 등록]을 누릅니다.</li>
+    <li>QR 코드와 비밀값이 뜹니다. 직원이 휴대폰의 OTP 앱(Google Authenticator · Microsoft Authenticator 등 표준 시간 기반 OTP 앱)으로 QR 을 찍습니다.</li>
+    <li>다음 로그인부터 앱에 뜨는 6자리 번호를 넣습니다.</li>
+  </ol>
+  <ul>
+    <li>휴대폰을 바꾸거나 잃어버리면 [삭제] 뒤 다시 등록합니다.</li>
+    <li>설정 <code>guard.otp.self-enroll: true</code> 면 첫 로그인 때 사용자가 직접 QR 로 등록합니다. 운영에서는 관리자가 등록해 주는 방식(<code>false</code>, 기본값)을 권합니다.</li>
+    <li>OTP 를 면제할 계정(시스템 연동 계정 등)은 <code>guard.otp.exempt-users</code> 에 적습니다.</li>
+    <li>틀린 번호는 거절하고 기록에 WARN 으로 남깁니다.</li>
+  </ul>
+</section>
+
+<section class="chap">
+  <h2>6. 개인정보 접속기록</h2>
+  <p>개인정보의 안전성 확보조치 기준 제8조(접속기록의 보관 및 점검)에 맞춰, 게이트웨이를 지나는 고객 정보 요청을 기록합니다. 업무 시스템을 고치지 않고 접속기록을 갖출 수 있습니다.</p>
+  <h3>남기는 것</h3>
+  <table>
+    <tr><th style="width:22%">항목</th><th>내용</th></tr>
+    <tr><td>계정</td><td>처리한 직원 아이디(게이트웨이를 다시 띄워도 세션의 주인을 기억합니다)</td></tr>
+    <tr><td>접속일시 · 접속지</td><td>시각 · IP</td></tr>
+    <tr><td>정보주체</td><td>고객 번호 — 경로 <code>/customer/{id}</code> 의 <code>{id}</code> 자리, 또는 요청 값(<code>id-params</code>)</td></tr>
+    <tr><td>수행업무</td><td>조회 · 수정 · 삭제 · 다운로드(<code>download-paths</code> 경로와 첨부 파일 응답)</td></tr>
+  </table>
+  <p>경로와 기준은 <code>guard.audit</code> 설정에서 맞춥니다(<code>paths</code> · <code>id-params</code> · <code>download-paths</code> · <code>work-hours</code> · <code>mass-distinct</code> · <code>retention-days</code>).</p>
+  <h3>위·변조 방지와 보관</h3>
+  <ul>
+    <li>행마다 앞 행의 해시를 이은 SHA-256 해시 사슬로 남깁니다. 중간 행을 고치거나 지우면 검사가 그 번호를 짚습니다.</li>
+    <li>데이터 파일을 통째로 다시 쓰는 경우까지 대비해, 월간 점검의 <b>「마지막 해시」</b>를 출력·결재 문서로 밖에 남겨 다음 달에 대조합니다.</li>
+    <li>기본 2년(730일) 보관하고, 지난 것은 매일 새벽에 지웁니다. 1년 기준이면 <code>retention-days: 365</code>.</li>
+  </ul>
+  <h3>월간 점검</h3>
+  <p>관제 화면 [접속기록 월간 점검]에서 달을 고르고 [점검]을 누르면 아래 소명 대상을 뽑습니다.</p>
+  <table>
+    <tr><th style="width:24%">소명 대상</th><th>기준(기본값)</th></tr>
+    <tr><td>대량 처리</td><td>한 사람이 하루에 서로 다른 고객 50명 이상</td></tr>
+    <tr><td>업무 시간 외</td><td>08~20시 밖이거나 주말</td></tr>
+    <tr><td>다운로드</td><td>다운로드 전부(사유 확인)</td></tr>
+    <tr><td>로그인 확인 안 됨</td><td>누가 했는지 알 수 없는 처리</td></tr>
+  </table>
+  <p><b>PDF 받기</b>는 결재용 문서입니다 — 요약 · 위·변조 검사 결과와 마지막 해시 · 소명 대상 표(대량 처리·업무 시간 외에 「소명·조치」 칸, 다운로드에 「다운로드 사유」 칸) ·
+  사람별 현황 · 점검 의견 · 점검자와 개인정보 보호책임자 서명란. <b>CSV 받기</b>는 한 달 치 기록과 해시입니다. 찾기 · 점검 · 내려받기 자체도 기록에 남습니다.</p>
+  <div class="note">한글 PDF 는 서버 PC 의 한글 TrueType 글꼴(맑은 고딕 → 나눔고딕 순)을 씁니다. 다른 글꼴은 환경변수 <code>GUARD_PDF_FONT</code> 로 지정합니다.</div>
+</section>
+
+<section class="chap">
+  <h2>7. 알림 · 보안관제(SIEM) 연동</h2>
+  <h3>메신저 알림(웹훅)</h3>
+  <p><code>GUARD_ALERT_WEBHOOK</code> 에 슬랙 · 매터모스트 · 팀즈 등의 수신 웹훅 주소를 넣으면 차단이 일어날 때 <code>{"text": …}</code> 형식으로 알립니다.
+  기준 수준은 <code>guard.alert.level</code>(기본 BLOCK, WARN 이면 경고까지), 같은 종류·IP·계정은 5분에 한 번만 보냅니다.</p>
+  <h3>문자 알림</h3>
+  <p>문자 업체의 HTTP API 로 보냅니다. 업체마다 요청 모양이 달라 <code>guard.sms.body</code> 템플릿의 <code>{to}</code> · <code>{text}</code> 자리를 받는 사람마다 채워 보냅니다.
+  업체 인증 값은 <code>guard.sms.headers</code> 에 둡니다. 문구는 단문(90바이트)에 맞게 짧습니다 — 예) <code>[MOCA Guard] 차단 계정 잠금 hong 10.1.1.5</code>.</p>
+  <ul>
+    <li>NHN Cloud 문자는 설정 묶음이 들어 있습니다 — 실행 시 <code>SPRING_PROFILES_ACTIVE=nhnsms</code> 와 앱키·시크릿·발신번호 세 값.</li>
+    <li>관리 API <code>POST /_guard/api/sms/test</code>(헤더 <code>X-Guard-Token</code>)로 공격 없이 시험 문자를 보내고 업체 응답을 확인할 수 있습니다.</li>
+  </ul>
+  <h3>SIEM 전송</h3>
+  <p>탐지·차단 기록을 syslog(RFC 5424)로 보냅니다. <code>GUARD_SIEM_HOST</code> 를 넣으면 켜집니다.</p>
+  <table>
+    <tr><th style="width:26%">설정</th><th>값</th></tr>
+    <tr><td><code>format</code></td><td><b>cef</b>(ArcSight · QRadar · Splunk 가 바로 읽음, 기본) 또는 한 줄 json</td></tr>
+    <tr><td><code>protocol</code></td><td>udp(기본) 또는 tcp(끊기면 다시 붙음)</td></tr>
+    <tr><td><code>level</code></td><td>INFO(전부) · WARN · BLOCK</td></tr>
+    <tr><td><code>audit</code></td><td>true 면 개인정보 접속기록도 보냄</td></tr>
+  </table>
+  <p>CEF 항목: <code>rt</code>(시각) · <code>src</code>(IP) · <code>suser</code>(계정) · <code>request</code>(경로) · <code>msg</code>(내용), 접속기록은 <code>act</code>(업무) · <code>duser</code>(고객 번호).
+  보내기는 별도 작업으로 돌아 SIEM 이 느리거나 꺼져도 업무 요청을 붙잡지 않습니다.</p>
+</section>
+
+<section class="chap">
+  <h2>8. 자동 점검 도구</h2>
+  <p>업무 시스템을 밖에서 점검해 공격 유형별로 방어가 있는지 보고서(HTML · PDF · JSON)로 냅니다. 게이트웨이를 띄우지 않고 점검만 합니다.
+  도입 전 현황 진단과, 게이트웨이를 세운 뒤의 효과 확인에 씁니다.</p>
+  <pre>java -jar moca-guard.jar scan 점검설정.json [보고서폴더]</pre>
+  <h3>점검 항목</h3>
+  <table>
+    <tr><th style="width:18%">점검</th><th>하는 일</th></tr>
+    <tr><td>exposure</td><td>(사외에서 돌릴 때) 로그인 화면이 인터넷에 열려 있는지</td></tr>
+    <tr><td>headers</td><td>보안 헤더 · 세션 쿠키 속성</td></tr>
+    <tr><td>mfa</td><td>시험 계정으로 로그인한 뒤 추가 인증을 묻는지, 로그인 뒤 페이지 모으기</td></tr>
+    <tr><td>unauth</td><td>모은 페이지 · 지정한 페이지를 로그인 없이 열어 봄</td></tr>
+    <tr><td>idor</td><td>시험 계정으로 로그인한 채 주소의 번호만 남의 것으로 바꿔 열어 봄(권한 검사 누락)</td></tr>
+    <tr><td>bruteforce</td><td>시험 계정에 틀린 비밀번호를 넣어 잠기는지</td></tr>
+    <tr><td>burst</td><td>쉬지 않고 요청해 막히는지(자동화 접근)</td></tr>
+    <tr><td>stuffing</td><td>지어낸 계정 이름 여러 개로 실패해 IP 가 막히는지</td></tr>
+  </table>
+  <h3>점검 설정 예</h3>
+  <pre>{
+  "target": "https://업무시스템",
+  "authorizedBy": "OO기관 정보보호팀 홍길동, 2026-11-20 승인",
+  "scanFrom": "internal",
+  "login": { "path": "/login", "method": "POST", "usernameParam": "username",
+             "passwordParam": "password", "contentType": "form",
+             "failureStatus": [401], "failureBodyContains": "틀립니다" },
+  "testAccount": { "username": "점검용시험계정", "password": "…" },
+  "protectedPath": "/home",
+  "paths": ["/admin/staff", "/customer/1", "/home"],
+  "crawl": true, "maxPages": 30,
+  "limits": { "bruteForceAttempts": 8, "stuffingAccounts": 6, "burstRequests": 100 },
+  "idor": [ { "path": "/customer/{id}", "ownIds": ["1"], "otherIds": ["2", "3"] } ]
+}</pre>
+  <h3>안전장치</h3>
+  <ul>
+    <li><code>authorizedBy</code>(점검 대상 기관의 승인 — 누가 · 언제)가 비어 있으면 실행하지 않습니다.</li>
+    <li>시험 계정과 지어낸 계정 이름만 씁니다. 실제 직원 계정을 넣지 않습니다 — 점검 뒤 시험 계정이 잠깁니다.</li>
+    <li>횟수는 상한(대입 20 · 계정 대입 20 · 고속 접근 300)을 넘지 못합니다.</li>
+    <li>계정·IP 를 잠그는 점검은 뒤에 돌고, 앞 점검 때문에 이미 차단돼 판단할 수 없으면 「확인 불가」로 적습니다. 그 항목만 다시 돌리면 됩니다.</li>
+    <li>종료 코드: 0 위험 없음 · 1 위험 있음 · 2 실행 오류 — 정기 점검 스크립트에 그대로 쓸 수 있습니다.</li>
+  </ul>
+  <figure><img src="img/08-scan-report.png" alt="점검 보고서"><figcaption>그림 8-1 점검 보고서 — 위험 · 주의 · 안전 · 확인 불가 건수와 항목별 결과 · 권고(보호 장치 없는 시험 시스템을 점검한 예)</figcaption></figure>
+  <p>판정은 응답 상태 코드와 문구로 합니다. 시스템마다 <code>failureStatus</code> · <code>failureBodyContains</code> 를 맞춰야 정확합니다.</p>
+</section>
+
+<section class="chap">
+  <h2>9. 운영 시 알아 둘 점</h2>
+  <ul>
+    <li><b>접속기록의 범위</b> — 게이트웨이를 지나는 화면 요청만 보입니다. 배치 작업이나 데이터베이스 직접 조회는 남지 않으므로 DB 접근 통제와 함께 씁니다.
+      목록 화면 응답 속 여러 고객은 번호를 하나씩 뽑지 않습니다 — 목록 경로는 <code>id-params</code> 나 다운로드 경로로 잡습니다.</li>
+    <li><b>여러 대 운영</b> — 잠금 · 횟수는 게이트웨이 한 대의 메모리에서 셉니다. 여러 대로 늘릴 때는 문의해 주세요.</li>
+    <li><b>권한 검사 누락</b> — 게이트웨이는 「누가 어느 고객 번호의 주인인지」 모르므로 막지 못합니다. 점검 도구로 찾아 업무 시스템에서 고치고, 게이트웨이는 과다 조회로 피해를 줄입니다.</li>
+    <li><b>로그인 판정</b> — 업무 시스템이 로그인 실패를 어떻게 알리는지(상태 코드 · 문구 · 이동 주소)에 맞춰 <code>guard.login.*</code> 을 정해야 대입 방어가 동작합니다. 설정 뒤 점검 도구로 확인하세요.</li>
+    <li><b>관리 토큰</b> — 관리 토큰과 OTP 암호화 열쇠는 길고 무작위인 값으로 정하고, 바꿀 때는 게이트웨이를 다시 시작합니다. OTP 암호화 열쇠를 잃으면 OTP 를 다시 등록해야 합니다.</li>
+    <li><b>관리 API</b> — 스크립트용 관리 API(<code>/_guard/api/*</code>, 헤더 <code>X-Guard-Token</code>)로 기록 찾기 · 월간 점검 · PDF · CSV · 문자 시험을 할 수 있습니다.</li>
+  </ul>
+  <div class="note">도입 · 기술 지원 문의: teammoca 홈페이지 <b>https://teammoca.co.kr</b> 의 「프로젝트 문의」</div>
+</section>
+
+</body>
+</html>

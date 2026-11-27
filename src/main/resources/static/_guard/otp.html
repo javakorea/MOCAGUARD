@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2단계 인증</title>
+<style>
+  body { font-family: "Malgun Gothic", system-ui, sans-serif; background: #f3f5f8; color: #1d2733; margin: 0; }
+  .box { max-width: 420px; margin: 80px auto; background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p { color: #556; font-size: 14px; line-height: 1.6; }
+  .secret { font-family: Consolas, monospace; font-size: 18px; letter-spacing: 2px; background: #f0f3f7; padding: 10px; border-radius: 6px; word-break: break-all; }
+  .uri { font-size: 11px; color: #889; word-break: break-all; }
+  input { width: 100%; box-sizing: border-box; font-size: 24px; letter-spacing: 8px; text-align: center; padding: 12px; border: 1px solid #c9d2dc; border-radius: 8px; margin: 14px 0; }
+  button { width: 100%; padding: 12px; font-size: 16px; border: 0; border-radius: 8px; background: #2f5bd3; color: #fff; cursor: pointer; }
+  .err { color: #c0392b; font-size: 14px; min-height: 20px; }
+  .foot { color: #99a; font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>2단계 인증</h1>
+  <p id="who">확인 중…</p>
+  <div id="enroll" hidden>
+    <p>처음 쓰는 계정입니다. 휴대폰 OTP 앱(Google Authenticator·Microsoft Authenticator 등)으로 QR 을 찍거나, 「키 직접 입력」으로 아래 값을 넣으세요.</p>
+    <div id="qr" style="text-align:center"></div>
+    <div class="secret" id="secret"></div>
+    <p class="uri" id="uri"></p>
+  </div>
+  <form id="f" hidden>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+    <button type="submit">확인</button>
+  </form>
+  <div class="err" id="err"></div>
+  <div class="foot">MOCA Guard — 비밀번호가 새어 나가도 OTP 없이는 들어올 수 없습니다.</div>
+</div>
+<script>
+(function () {
+  var next = new URLSearchParams(location.search).get('next') || '/';
+  var $ = function (id) { return document.getElementById(id); };
+  fetch('/_guard/otp/state', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (s) {
+    if (!s.pending) { $('who').textContent = 'OTP 를 기다리는 로그인이 없습니다. 업무 시스템에서 다시 로그인하세요.'; return; }
+    $('who').textContent = s.user + ' 님, 휴대폰 OTP 앱의 6자리 번호를 넣으세요.';
+    if (s.msg) { $('err').textContent = s.msg; return; }
+    if (s.qrSvg) $('qr').innerHTML = s.qrSvg; // 서버가 만든 QR(좌표만 든 SVG)
+    if (s.secret) { $('enroll').hidden = false; $('secret').textContent = s.secret.replace(/(.{4})/g, '$1 ').trim(); $('uri').textContent = s.uri; }
+    $('f').hidden = false; $('code').focus();
+  }).catch(function () { $('who').textContent = '상태를 읽지 못했습니다.'; });
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('err').textContent = '';
+    fetch('/_guard/otp/verify', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: $('code').value, next: next }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) location.replace(j.next); else { $('err').textContent = j.msg || '확인하지 못했습니다.'; $('code').select(); } })
+      .catch(function () { $('err').textContent = '확인하지 못했습니다.'; });
+  });
+})();
+</script>
+</body>
+</html>

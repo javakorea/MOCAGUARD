@@ -1,0 +1,49 @@
+{
+  "target": "http://127.0.0.1:18443",
+  "authorizedBy": "시연 — 가짜은행 + MOCA Guard 앞단(demo/bank.js · :18443), 팀모카 자체 시험 2026-11-06",
+  "scanFrom": "internal",
+  "sessionCookie": "JSESSIONID",
+  "login": {
+    "path": "/login",
+    "method": "POST",
+    "usernameParam": "username",
+    "passwordParam": "password",
+    "contentType": "form",
+    "failureStatus": [
+      401
+    ],
+    "failureBodyContains": "틀립니다"
+  },
+  "testAccount": {
+    "username": "hong",
+    "password": "pass1234"
+  },
+  "protectedPath": "/home",
+  "paths": [
+    "/admin/staff",
+    "/customer/1",
+    "/home",
+    "/menu"
+  ],
+  "crawl": true,
+  "maxPages": 30,
+  "limits": {
+    "bruteForceAttempts": 8,
+    "stuffingAccounts": 6,
+    "burstRequests": 100,
+    "burstPath": "/menu"
+  },
+  "idor": [
+    {
+      "path": "/customer/{id}",
+      "ownIds": [
+        "1"
+      ],
+      "otherIds": [
+        "2",
+        "3",
+        "999"
+      ]
+    }
+  ]
+}

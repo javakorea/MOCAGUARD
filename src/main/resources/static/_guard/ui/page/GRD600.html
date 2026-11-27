@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>탐지·차단 기록</title></head>
+<script>
+$p.onpageload = function () {
+	$p.grd = $p.get('grd_events');
+	$p.fn_search();
+};
+
+$p.fn_search = function () {
+	var row = $p.get('fom_search').getRowJSON();
+	tran.exe({
+		url: '/_guard/common/select.do',
+		data: { queryId: 'selectGuardEvents', body: { LEVEL: row.LEVEL, LIMIT: 500 } },
+		callback: function (pRes) { $p.grd.drawGrid(pRes['selectGuardEvents']); }
+	});
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit:auto" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="form" data-m-variant="search" id="fom_search">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">수준</div>
+				<div data-m-cell="td"><div data-m-type="selectbox" id="cmb_level" data-m-ref="LEVEL"
+					data-m-itemset='[{"cd":"","nm":"전체"},{"cd":"BLOCK","nm":"차단"},{"cd":"WARN","nm":"경고"},{"cd":"INFO","nm":"정보"}]'></div></div>
+				<div data-m-cell="td"><button data-m-type="button" class="btn_search" onclick="$p.fn_search()">조회</button></div>
+			</div>
+		</div>
+	</div>
+	<div data-m-layout-part="2" data-m-type="grid" id="grd_events" data-m-label="탐지·차단 기록 (최근 500건)" data-m-rowstatus="false" data-m-delcheck="false">
+		<div data-m-col="AT"        data-m-width="150px" data-m-label="시각" class="tac"></div>
+		<div data-m-col="LEVEL"     data-m-width="70px"  data-m-label="수준" class="tac"></div>
+		<div data-m-col="TYPE_NAME" data-m-width="140px" data-m-label="종류" class="tal"></div>
+		<div data-m-col="IP"        data-m-width="120px" data-m-label="IP" class="tal"></div>
+		<div data-m-col="USERNAME"  data-m-width="100px" data-m-label="사용자" class="tal"></div>
+		<div data-m-col="PATH"      data-m-width="160px" data-m-label="경로" class="tal"></div>
+		<div data-m-col="DETAIL"                         data-m-label="내용" class="tal"></div>
+	</div>
+</div>
+</body>
+</html>

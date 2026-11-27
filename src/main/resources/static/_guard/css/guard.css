@@ -1,0 +1,28 @@
+/* MOCA Guard 관제 — 프로젝트 CSS. 엔진 CSS(moca.css·base.css) 뒤에 싣는다. 색은 테마 변수(var(--c-*))만 쓴다 */
+
+/* 셸 — 머리줄 + 탭 화면 */
+.gd_wrap { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--c-bg); }
+.gd_header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--c-border); background: var(--c-bg-elevated); }
+.gd_logo { font-size: 16px; font-weight: 700; color: var(--c-text); }
+.gd_logo b { color: var(--c-primary); }
+.gd_sub { font-size: 13px; color: var(--c-text-sub); }
+.gd_upstream { flex: 1; text-align: right; font-size: 13px; color: var(--c-text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd_main { flex: 1; min-height: 0; min-width: 0; overflow: hidden; padding: 10px 12px 12px; }
+
+/* 탭이 화면 폭보다 많으면 탭 머리줄만 가로로 넘긴다 — 화면 전체가 옆으로 밀리지 않게 */
+.gd_main .moca_tab_header { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+
+/* 로그인 */
+.gd_login_page { max-width: 460px; margin: 15vh auto 0; padding: 0 16px; }
+
+/* OTP 등록 QR — 서버가 만든 SVG 를 흰 바탕에(어두운 테마에서도 휴대폰이 읽게) */
+.gd_qr { display: flex; justify-content: center; padding: 8px 0; }
+.gd_qr_img { background: #fff; padding: 8px; border-radius: 8px; line-height: 0; }
+
+/* 해시·비밀값 — 고정폭, 좁은 칸에서 줄바꿈 */
+.gd_mono { font-family: Consolas, "D2Coding", monospace; overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+.gd_upstream { display: none; }
+.gd_main { padding: 6px; }
+}

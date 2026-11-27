@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>OTP</title></head>
+<script>
+$p.onpageload = function () {
+	$p.grd = $p.get('grd_otp');
+	$p.fn_search();
+};
+
+$p.fn_search = function () {
+	tran.exe({
+		url: '/_guard/common/select.do',
+		data: { queryId: 'selectGuardOtpUsers', body: {} },
+		callback: function (pRes) { $p.grd.drawGrid(pRes['selectGuardOtpUsers']); }
+	});
+};
+
+$p.fn_enroll = function () {
+	var row = $p.get('fom_enroll').getRowJSON();
+	if (!row.USERNAME) { moca.$g.alert('사용자 아이디를 넣으세요'); return; }
+	moca.$g.confirm(row.USERNAME + ' 의 OTP 를 새로 등록할까요? 이미 있으면 바뀝니다.', function () {
+		tran.insert({
+			url: '/_guard/common/save.do',
+			data: { insertQueryId: 'insertGuardOtp', list: { USERNAME: row.USERNAME } },
+			successMsg: false,
+			callback: function (pRes) {
+				$p.get('fom_enroll').reset();
+				$p.fn_search();
+				$p.openPop({ url: '/_guard/ui/page/POP_OTP_QR.html', title: 'OTP 등록 — 지금 한 번만 보입니다', width: 460, data: pRes.savedList[0] });
+			}
+		});
+	});
+};
+
+$p.fn_delete = function (pEl, pIdx) {
+	var user = $p.grd.getCellData(pIdx, 'USERNAME');
+	moca.$g.confirm(user + ' 의 OTP 를 지울까요? 다시 등록하기 전까지 그 사람은 들어오지 못합니다.', function () {
+		tran.delete({
+			url: '/_guard/common/save.do',
+			data: { deleteQueryId: 'deleteGuardOtp', list: { USERNAME: user } },
+			callback: function () { $p.fn_search(); }
+		});
+	});
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit:auto" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="form" data-m-variant="search" id="fom_enroll">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">사용자 아이디</div>
+				<div data-m-cell="td"><div data-m-type="input" id="ipt_user" data-m-ref="USERNAME"></div></div>
+				<div data-m-cell="td"><button data-m-type="button" class="btn_outline" onclick="$p.fn_enroll()">OTP 등록</button></div>
+			</div>
+		</div>
+	</div>
+	<div data-m-layout-part="2" data-m-type="grid" id="grd_otp" data-m-label="OTP 등록 사용자" data-m-rowstatus="false" data-m-delcheck="false">
+		<div data-m-col="USERNAME" data-m-width="200px" data-m-label="사용자" class="tal"></div>
+		<div data-m-col="ENABLED"  data-m-width="100px" data-m-label="사용" class="tac"></div>
+		<div data-m-col="CREATED"                       data-m-label="등록" class="tac"></div>
+		<div data-m-col="DEL"      data-m-width="80px"  data-m-label="삭제" data-m-celltype="button" data-m-btnlabel="삭제" data-m-callfunction="$p.fn_delete" class="tac"></div>
+	</div>
+</div>
+</body>
+</html>

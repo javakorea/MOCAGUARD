@@ -1,0 +1,8 @@
+# guard-local.yml 견본 — 복사해 guard-local.yml 로 두고 값을 채운다(guard-local.yml 은 .gitignore — 저장소에 올리지 않는다).
+# moca-guard.jar 를 실행하는 폴더에 둔다.
+NHN_SMS_APPKEY: 앱키
+NHN_SMS_SECRET: 시크릿키
+NHN_SMS_SENDNO: "0212345678"
+guard:
+  sms:
+    to: "01012345678"

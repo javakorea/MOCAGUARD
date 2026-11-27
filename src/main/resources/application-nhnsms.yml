@@ -1,0 +1,13 @@
+# 문자 업체 설정 묶음 — NHN Cloud Notification SMS (v3.0). 켜는 법: SPRING_PROFILES_ACTIVE=nhnsms
+# 값 세 개는 guard-local.yml(저장소 밖) 또는 환경변수로 준다:
+#   NHN_SMS_APPKEY  — 콘솔 Notification > SMS 의 App Key
+#   NHN_SMS_SECRET  — 같은 화면의 Secret Key
+#   NHN_SMS_SENDNO  — 콘솔에 등록·승인된 발신번호(숫자만)
+# 받는 번호는 guard.sms.to(GUARD_SMS_TO, 쉼표로 여럿).
+guard:
+  sms:
+    url: https://sms.api.nhncloudservice.com/sms/v3.0/appKeys/${NHN_SMS_APPKEY}/sender/sms
+    content-type: application/json;charset=UTF-8
+    body: '{"body":"{text}","sendNo":"${NHN_SMS_SENDNO}","recipientList":[{"recipientNo":"{to}"}]}'
+    headers:
+      X-Secret-Key: ${NHN_SMS_SECRET}

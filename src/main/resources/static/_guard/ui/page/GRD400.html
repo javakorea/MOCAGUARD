@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>접속기록 월간 점검</title></head>
+<script>
+$p.onpageload = function () {
+	$p.get('ipc_month').setValue(moca.$g.date.getToday('yyyyMM'));
+	$p.fn_search();
+};
+
+$p.fn_month = function () {
+	var m = $p.get('fom_search').getRowJSON().MONTH || moca.$g.date.getToday('yyyyMM');
+	return m.substring(0, 4) + '-' + m.substring(4, 6);
+};
+
+$p.fn_search = function () {
+	var b = { MONTH: $p.fn_month() };
+	tran.exe({
+		url: '/_guard/common/select.do',
+		data: {
+			queryId: 'selectGuardAuditSummary,selectGuardAuditMass,selectGuardAuditOffHours,selectGuardAuditDownloads,selectGuardAuditPerUser',
+			body: { selectGuardAuditSummary: b, selectGuardAuditMass: b, selectGuardAuditOffHours: b, selectGuardAuditDownloads: b, selectGuardAuditPerUser: b }
+		},
+		callback: function (pRes) {
+			$p.get('fom_sum').setRowJSON(pRes['selectGuardAuditSummary'][0] || {});
+			$p.get('grd_mass').drawGrid(pRes['selectGuardAuditMass']);
+			$p.get('grd_off').drawGrid(pRes['selectGuardAuditOffHours']);
+			$p.get('grd_dl').drawGrid(pRes['selectGuardAuditDownloads']);
+			$p.get('grd_user').drawGrid(pRes['selectGuardAuditPerUser']);
+		}
+	});
+};
+
+$p.fn_pdf = function () {
+	var m = $p.fn_month();
+	moca.$g.downloadFile('/_guard/api/audit/pdf?month=' + m, 'moca-guard-audit-' + m + '.pdf');
+};
+
+$p.fn_csv = function () {
+	var m = $p.fn_month();
+	moca.$g.downloadFile('/_guard/api/audit/csv?month=' + m, 'moca-guard-audit-' + m + '.csv');
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit:fit:auto" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="form" data-m-variant="search" id="fom_search">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">점검 월</div>
+				<div data-m-cell="td"><div data-m-type="inputCalendar" id="ipc_month" data-m-datetype="yyyyMM" data-m-ref="MONTH"></div></div>
+				<div data-m-cell="td">
+					<button data-m-type="button" class="btn_search" onclick="$p.fn_search()">점검</button>
+					<button data-m-type="button" class="btn_outline" onclick="$p.fn_pdf()">PDF 받기</button>
+					<button data-m-type="button" class="btn_neutral" onclick="$p.fn_csv()">CSV 받기</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div data-m-layout-part="2" data-m-type="form" data-m-variant="view" id="fom_sum" data-m-label="요약 — 안전성 확보조치 기준 제8조">
+		<div data-m-body="tbody">
+			<div data-m-row="tr">
+				<div data-m-cell="th">처리 건수</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="TOTAL"></div></div>
+				<div data-m-cell="th">정보주체 수</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="SUBJECTS"></div></div>
+				<div data-m-cell="th">로그인 확인 안 됨</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="NO_USER"></div></div>
+			</div>
+			<div data-m-row="tr">
+				<div data-m-cell="th">대량 처리</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="MASS_CNT" class="txt_red"></div></div>
+				<div data-m-cell="th">업무 시간 외</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="OFF_CNT" class="txt_blue"></div></div>
+				<div data-m-cell="th">다운로드</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="DL_CNT" class="txt_blue"></div></div>
+			</div>
+			<div data-m-row="tr">
+				<div data-m-cell="th">위·변조 검사</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="INTEGRITY"></div></div>
+			</div>
+			<div data-m-row="tr">
+				<div data-m-cell="th">마지막 해시</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="LAST_HASH" class="gd_mono"></div></div>
+			</div>
+		</div>
+	</div>
+	<div data-m-layout-part="3" data-m-layout="v1:1">
+		<div data-m-layout-part="1" data-m-layout="h1:1">
+			<div data-m-layout-part="1" data-m-type="grid" id="grd_mass" data-m-label="소명 대상 — 대량 처리" data-m-rowstatus="false" data-m-delcheck="false">
+				<div data-m-col="USERNAME" data-m-label="계정" class="tal"></div>
+				<div data-m-col="DAY"      data-m-width="110px" data-m-label="날짜" class="tac"></div>
+				<div data-m-col="SUBJECTS" data-m-width="80px"  data-m-label="고객 수" class="tar"></div>
+				<div data-m-col="CNT"      data-m-width="80px"  data-m-label="건수" class="tar"></div>
+			</div>
+			<div data-m-layout-part="2" data-m-type="grid" id="grd_off" data-m-label="소명 대상 — 업무 시간 외" data-m-rowstatus="false" data-m-delcheck="false">
+				<div data-m-col="USERNAME" data-m-label="계정" class="tal"></div>
+				<div data-m-col="DAY"      data-m-width="110px" data-m-label="날짜" class="tac"></div>
+				<div data-m-col="CNT"      data-m-width="70px"  data-m-label="건수" class="tar"></div>
+				<div data-m-col="FIRST_T"  data-m-width="70px"  data-m-label="처음" class="tac"></div>
+				<div data-m-col="LAST_T"   data-m-width="70px"  data-m-label="마지막" class="tac"></div>
+			</div>
+		</div>
+		<div data-m-layout-part="2" data-m-layout="h1:1">
+			<div data-m-layout-part="1" data-m-type="grid" id="grd_dl" data-m-label="다운로드 — 사유 확인" data-m-rowstatus="false" data-m-delcheck="false">
+				<div data-m-col="AT"       data-m-width="150px" data-m-label="일시" class="tac"></div>
+				<div data-m-col="USERNAME" data-m-width="90px"  data-m-label="계정" class="tal"></div>
+				<div data-m-col="PATH"                          data-m-label="경로" class="tal"></div>
+				<div data-m-col="BYTES"    data-m-width="80px"  data-m-label="바이트" class="tar"></div>
+			</div>
+			<div data-m-layout-part="2" data-m-type="grid" id="grd_user" data-m-label="사람별 처리 현황" data-m-rowstatus="false" data-m-delcheck="false">
+				<div data-m-col="USERNAME"  data-m-label="계정" class="tal"></div>
+				<div data-m-col="CNT"       data-m-width="60px" data-m-label="건수" class="tar"></div>
+				<div data-m-col="SUBJECTS"  data-m-width="70px" data-m-label="고객 수" class="tar"></div>
+				<div data-m-col="CHANGES"   data-m-width="80px" data-m-label="수정·삭제" class="tar"></div>
+				<div data-m-col="DOWNLOADS" data-m-width="70px" data-m-label="다운로드" class="tar"></div>
+				<div data-m-col="OFF_HOURS" data-m-width="90px" data-m-label="업무 시간 외" class="tar"></div>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</html>

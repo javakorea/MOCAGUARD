@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>잠금</title></head>
+<script>
+$p.onpageload = function () {
+	$p.grd = $p.get('grd_locks');
+	$p.fn_search();
+};
+
+$p.fn_search = function () {
+	tran.exe({
+		url: '/_guard/common/select.do',
+		data: { queryId: 'selectGuardLocks', body: {} },
+		callback: function (pRes) { $p.grd.drawGrid(pRes['selectGuardLocks']); }
+	});
+};
+
+$p.fn_unlock = function (pEl, pIdx) {
+	var key = $p.grd.getCellData(pIdx, 'LOCK_KEY');
+	moca.$g.confirm(key + ' 잠금을 풀까요?', function () {
+		tran.update({
+			url: '/_guard/common/save.do',
+			data: { updateQueryId: 'updateGuardUnlock', list: { LOCK_KEY: key } },
+			callback: function () { $p.fn_search(); }
+		});
+	});
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="v1" data-m-layout-part="root">
+	<div data-m-layout-part="1" data-m-type="grid" id="grd_locks" data-m-label="지금 잠긴 것" data-m-rowstatus="false" data-m-delcheck="false"
+		data-m-toolbarbtn1='{"position":"right","id":"btn_reload","label":"새로 고침","onclick":"$p.fn_search"}'>
+		<div data-m-col="LOCK_KEY" data-m-width="220px" data-m-label="대상" class="tal"></div>
+		<div data-m-col="REASON"                       data-m-label="사유" class="tal"></div>
+		<div data-m-col="UNTIL"    data-m-width="170px" data-m-label="풀리는 시각" class="tac"></div>
+		<div data-m-col="UNLOCK"   data-m-width="80px"  data-m-label="해제" data-m-celltype="button" data-m-btnlabel="풀기" data-m-callfunction="$p.fn_unlock" class="tac"></div>
+	</div>
+</div>
+</body>
+</html>

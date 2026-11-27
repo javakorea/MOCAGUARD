@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="UTF-8"><title>OTP 등록</title></head>
+<script>
+$p.onpageload = function () {
+	var p = $p.getParameter();
+	$p.get('fom_otp').setRowJSON(p);
+	$p.fn_drawQr(p.QR_SVG);
+};
+
+/* 서버가 만든 QR(좌표만 든 SVG — 사용자 입력이 들어가지 않는다) */
+$p.fn_drawQr = function (pSvg) {
+	var box = $p.findAll('.gd_qr_img')[0];
+	if (box) box.innerHTML = pSvg || '';
+};
+</script>
+<body>
+<div data-m-type="layout" data-m-layout="vfit:fit:fit" data-m-layout-part="root">
+	<div data-m-layout-part="1" class="gd_qr">
+		<div class="gd_qr_img"></div>
+		<div class="panel_hint">
+			<div class="hint_title">OTP 등록</div>
+			<ul>
+				<li>사용자 휴대폰 OTP 앱(Google·Microsoft Authenticator 등)으로 QR 을 찍게 합니다. 찍을 수 없으면 「키 직접 입력」에 비밀값을 넣습니다.</li>
+				<li>이 창을 닫으면 QR·비밀값은 다시 볼 수 없습니다(서버에는 암호화해 둡니다). 잃어버리면 다시 등록합니다.</li>
+			</ul>
+		</div>
+	</div>
+	<div data-m-layout-part="2" data-m-type="form" data-m-variant="view" id="fom_otp">
+		<div data-m-body="tbody">
+			<div data-m-row="tr"><div data-m-cell="th">사용자</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="USERNAME"></div></div></div>
+			<div data-m-row="tr"><div data-m-cell="th">비밀값</div><div data-m-cell="td"><div data-m-type="output" data-m-ref="SECRET" class="gd_mono"></div></div></div>
+		</div>
+	</div>
+	<div data-m-layout-part="3" class="bd_modal_btns pop_btn_area">
+		<button data-m-type="button" class="bd_btn_close" onclick="$p.close()">닫기</button>
+	</div>
+</div>
+</body>
+</html>
