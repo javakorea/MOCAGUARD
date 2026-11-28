@@ -182,6 +182,14 @@ OTP 없이 진입 불가 · 틀린 OTP 거절 · 과다 조회 경고(31건) · 
   2. 문자 업체별 설정 예(알리고·NHN Cloud 등) — 지금은 템플릿으로 맞춘다
   3. 점검 도구: 고객 로고·담당자 서명란을 넣은 PDF 표지
 
+## 후원
+
+MOCA는 개인이 만들고 있습니다. 도움이 되셨다면 후원으로 개발을 이어 갈 수 있게 해 주세요.
+
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/javakorea)
+
+→ <https://github.com/sponsors/javakorea>
+
 ## 라이선스
 
 [MIT](LICENSE) © teammoca
